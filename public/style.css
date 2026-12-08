@@ -22,7 +22,7 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
 .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; padding: 10px 22px;
   background: rgba(14,14,18,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.logo { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--accent); font-size: 12px; }
+.logo { display: block; width: 26px; height: 26px; flex: none; }
 .tabs { display: flex; gap: 4px; }
 .tabs button { background: none; border: 0; padding: 8px 14px; border-radius: 8px; color: var(--muted); cursor: pointer; }
 .tabs button:hover { background: var(--panel); color: var(--text); }
