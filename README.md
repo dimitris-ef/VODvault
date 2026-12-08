@@ -1,6 +1,12 @@
-# VOD Vault
+<p align="center">
+  <img src="assets/icon.png" alt="VOD Vault logo" width="128" height="128" />
+</p>
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+<h1 align="center">VOD Vault</h1>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue" alt="License: PolyForm Noncommercial 1.0.0" /></a>
+</p>
 
 A Windows desktop app for downloading, auto-scanning and managing Twitch VODs.
 
