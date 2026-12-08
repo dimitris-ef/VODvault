@@ -121,7 +121,7 @@
           <span class="inline folder">
             <input name="downloadDir" />
             <button type="button" id="browse-dir">Browse…</button>
-            <button type="button" class="ghost" id="open-dir" title="Open in Explorer">Open</button>
+            <button type="button" class="ghost" id="open-dir" title="Open in your file manager">Open</button>
           </span>
         </label>
         <p class="hint">New downloads go here, in a sub-folder per channel. Videos you already have stay where they are.</p>
@@ -132,7 +132,7 @@
         <label>Stop running downloads below <span class="inline"><input name="stopFreeGB" type="number" min="0" step="0.5" /> GB free</span></label>
 
         <h2>Notifications</h2>
-        <label class="check"><input type="checkbox" name="notifications" /> Windows notification when a download finishes or fails</label>
+        <label class="check"><input type="checkbox" name="notifications" /> Desktop notification when a download finishes or fails</label>
         <label class="check"><input type="checkbox" name="notifyNewVods" /> Notify when a channel has a new VOD</label>
         <div><button type="button" class="ghost" id="test-notify">Send test notification</button></div>
 
@@ -148,7 +148,7 @@
         <label>…or cookies.txt file <input name="cookiesFile" placeholder="C:\path\to\cookies.txt (overrides browser)" /></label>
 
         <h2>Library</h2>
-        <label class="check"><input type="checkbox" name="recycleOnDelete" /> Deleting a video sends the file to the Recycle Bin (safer)</label>
+        <label class="check"><input type="checkbox" name="recycleOnDelete" /> Deleting a video sends the file to the Recycle Bin / Trash (safer)</label>
 
         <div id="desktop-settings" class="hidden">
           <h2>App window</h2>

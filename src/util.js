@@ -100,9 +100,20 @@ export async function makeThumb(ffmpeg, file, out, duration) {
   }
 }
 
-/** Send a file to the Windows Recycle Bin (falls back to permanent delete off-Windows). */
+/** Send a file to the Recycle Bin / Trash. Returns 'recycled', or 'deleted' if no trash is available. */
 export async function recycle(file) {
-  if (process.platform !== 'win32') return fs.promises.rm(file, { force: true });
+  if (process.platform !== 'win32') {
+    if (globalThis.vvHost?.trash) {
+      await globalThis.vvHost.trash(file);
+      return 'recycled';
+    }
+    if (process.platform === 'linux') {
+      const r = await run('gio', ['trash', file], { timeout: 30000 }).catch(() => null);
+      if (r?.code === 0) return 'recycled';
+    }
+    await fs.promises.rm(file, { force: true });
+    return 'deleted';
+  }
   const script =
     "Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($env:VV_FILE, 'OnlyErrorDialogs', 'SendToRecycleBin')";
   await new Promise((resolve, reject) => {
@@ -115,4 +126,30 @@ export async function recycle(file) {
     p.on('error', reject);
     p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(err.trim() || 'Recycle failed'))));
   });
+  return 'recycled';
+}
+
+/** Open a folder in the system file manager. */
+export function openFolder(dir) {
+  if (globalThis.vvHost?.openPath) return void globalThis.vvHost.openPath(dir);
+  if (process.platform === 'win32') return void spawn('explorer.exe', [dir], { detached: true, stdio: 'ignore' }).unref();
+  openWith(dir);
+}
+
+/** Show a file selected in the system file manager (Linux browser mode just opens its folder). */
+export function revealFile(file) {
+  if (globalThis.vvHost?.showItem) return void globalThis.vvHost.showItem(file);
+  if (process.platform === 'win32') {
+    return void spawn('explorer.exe', [`/select,"${file}"`], { windowsVerbatimArguments: true, detached: true, stdio: 'ignore' }).unref();
+  }
+  openWith(path.dirname(file));
+}
+
+/** Open a URL or folder with the system's default handler. */
+export function openWith(target) {
+  const [cmd, args] =
+    process.platform === 'win32' ? ['cmd.exe', ['/c', 'start', '', target]] : process.platform === 'darwin' ? ['open', [target]] : ['xdg-open', [target]];
+  const p = spawn(cmd, args, { detached: true, stdio: 'ignore' });
+  p.on('error', () => {});
+  p.unref();
 }

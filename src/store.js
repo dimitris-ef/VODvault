@@ -16,7 +16,7 @@ const DEFAULT_DOWNLOAD_DIR = path.join(os.homedir(), 'Videos', 'VOD Vault');
 
 const DEFAULT_SETTINGS = {
   downloadDir: DEFAULT_DOWNLOAD_DIR,
-  closeToTray: true,
+  closeToTray: process.platform !== 'linux', // many Linux desktops (e.g. GNOME) hide tray icons
   maxConcurrent: 2,
   minFreeGB: 20, // don't start new downloads below this
   stopFreeGB: 2, // stop running downloads below this

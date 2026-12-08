@@ -293,7 +293,7 @@ function renderLibrary() {
         <div class="actions">
           <button data-act="play">▶ Watch</button>
           <button data-act="rename">Rename</button>
-          <button data-act="reveal" title="Show in Explorer">Folder</button>
+          <button data-act="reveal" title="Show in file manager">Folder</button>
           <button data-act="delete" class="danger">Delete</button>
         </div>
       </div>`).join('')
@@ -327,7 +327,7 @@ $('#library').addEventListener('click', async (e) => {
     if (r) act(() => api('PATCH', `/api/videos/${id}`, r), 'Renamed');
   }
   if (a === 'delete') {
-    const where = S.settings.recycleOnDelete ? 'moved to the Recycle Bin' : '<b>permanently deleted</b>';
+    const where = S.settings.recycleOnDelete ? 'moved to the Recycle Bin / Trash' : '<b>permanently deleted</b>';
     const r = await modal({
       title: 'Delete this video?',
       html: `<p><b>${esc(v.title)}</b> (${fmtSize(v.size)})</p><p>The file will be ${where}.</p>`,
@@ -336,7 +336,7 @@ $('#library').addEventListener('click', async (e) => {
       danger: true,
     });
     if (r) act(() => api('DELETE', `/api/videos/${id}`, { deleteFile: !r.keepFile }), (res) =>
-      res.file === 'recycled' ? 'Moved to Recycle Bin' : res.file === 'deleted' ? 'Deleted' : 'Removed from library');
+      res.file === 'recycled' ? 'Moved to Recycle Bin / Trash' : res.file === 'deleted' ? 'Deleted' : 'Removed from library');
   }
 });
 $('#import-btn').addEventListener('click', () =>

@@ -8,7 +8,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue" alt="License: PolyForm Noncommercial 1.0.0" /></a>
 </p>
 
-A Windows desktop app for downloading, auto-scanning and managing Twitch VODs.
+A desktop app for **Windows and Linux** for downloading, auto-scanning and managing Twitch VODs.
 
 VOD Vault is **source-available**: free for personal and noncommercial use. Commercial use needs permission (see [License & commercial use](#license--commercial-use)).
 
@@ -23,7 +23,7 @@ VOD Vault puts a friendly interface on top of tools you already trust: **yt-dlp*
 | Tab | What you can do |
 |---|---|
 | **Downloads** | Paste an `.m3u8` link or a `twitch.tv/videos/…` link. **✂ Only part…** downloads just a time range. The queue shows live progress, speed, time left and estimated size, with cancel and retry. |
-| **Library** | Thumbnails, length, size and date for every video. Search (bookmark notes too), filter by channel, sort, watch in the app, rename (the file on disk too), show in Explorer, delete (to the Recycle Bin). **Import folder** adds videos that are already in your download folder. |
+| **Library** | Thumbnails, length, size and date for every video. Search (bookmark notes too), filter by channel, sort, watch in the app, rename (the file on disk too), show in your file manager, delete (to the Recycle Bin / Trash). **Import folder** adds videos that are already in your download folder. |
 | **Player** | Built-in player with **bookmarks**: pause on a moment, type a note, press **＋** or the **B** key. Click a bookmark to jump back to it. |
 | **Channels** | Add channels and choose how often they are checked (every 15 min to every 24 h). New VODs can be downloaded automatically or just announced with a notification. Optional filters: minimum length and title keywords. **"Expires in X days"** warns you before Twitch deletes a VOD you haven't saved. |
 | **Settings** | Download folder, parallel downloads, disk guard, notifications, Twitch login for sub-only VODs, force-IPv4, and tool paths. |
@@ -32,17 +32,17 @@ Also:
 
 - **Desktop window + system tray.** Closing the window keeps VOD Vault running in the tray so scans and downloads continue (can be turned off).
 - **Disk guard.** New downloads wait when free space is low and resume on their own; running downloads stop before the drive fills up.
-- **Windows toast notifications** for finished or failed downloads and new VODs.
+- **Desktop notifications** for finished or failed downloads and new VODs.
 - **No re-encoding.** Streams are copied as-is, so downloads are fast and lossless.
 
 ## Requirements
 
-- **Windows 10 or 11** (64-bit; notifications, Recycle Bin, Explorer and the folder picker use Windows features; other systems are untested)
+- **Windows 10 or 11** (64-bit), or **Linux** (64-bit x86, e.g. Ubuntu, Debian, Fedora, Arch). macOS is untested.
 - **ffmpeg** and **ffprobe**, on your `PATH`
 - **yt-dlp**, on your `PATH`
 - **Node.js 20 or newer**, only if you run from source
 
-Install them with [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+**Windows**, with [winget](https://learn.microsoft.com/windows/package-manager/winget/):
 
 ```powershell
 winget install Gyan.FFmpeg
@@ -50,24 +50,66 @@ winget install yt-dlp.yt-dlp
 winget install OpenJS.NodeJS.LTS   # only for running from source
 ```
 
+**Linux** (Ubuntu/Debian shown; use your distro's package manager elsewhere):
+
+```bash
+sudo apt install ffmpeg
+pipx install yt-dlp        # or: sudo apt install yt-dlp (distro versions are often outdated)
+```
+
 Open a **new** terminal afterwards and check that they are found:
 
-```powershell
+```
 ffmpeg -version
 yt-dlp --version
 ```
 
 If a tool is installed somewhere that is not on your `PATH`, you can set its full path in **Settings → Tools**.
 
-## Download (Windows installer)
+## Download
 
-1. Download `VOD-Vault-Setup-<version>.exe` from the [latest release](https://github.com/dimitris-ef/VODvault/releases/latest).
+All downloads are on the [latest release](https://github.com/dimitris-ef/VODvault/releases/latest) page.
+
+| System | File |
+|---|---|
+| Windows | `VOD-Vault-Setup-<version>.exe` (installer) |
+| Ubuntu / Debian | `vod-vault_<version>_amd64.deb` |
+| Any Linux | `VOD-Vault-<version>-x86_64.AppImage` (no install needed) |
+
+### Windows
+
+1. Download `VOD-Vault-Setup-<version>.exe`.
 2. Run it and follow the setup. It installs for your user only (no admin needed) and adds Start-menu and Desktop shortcuts.
 3. Install ffmpeg and yt-dlp as shown above, if you haven't yet.
 
 **"Windows protected your PC"?** The installer is not code-signed (signing certificates cost money), so Windows SmartScreen may warn about an unknown publisher. Click **More info → Run anyway**. If you'd rather not, run from source instead (below) or build the installer yourself.
 
 To uninstall, use **Settings → Apps → Installed apps → VOD Vault**. Your library and settings stay in `%APPDATA%\VOD Vault\data` until you delete that folder. Downloaded videos are never removed by uninstalling.
+
+### Linux
+
+**Ubuntu / Debian (.deb):**
+
+```bash
+sudo apt install ./vod-vault_<version>_amd64.deb
+```
+
+VOD Vault then appears in your app menu. Uninstall with `sudo apt remove vod-vault`.
+
+**AppImage (any distro):**
+
+```bash
+chmod +x VOD-Vault-<version>-x86_64.AppImage
+./VOD-Vault-<version>-x86_64.AppImage
+```
+
+If the AppImage doesn't start, install FUSE 2 (`sudo apt install libfuse2t64` on Ubuntu 24.04+, `libfuse2` on older versions). On Ubuntu 24.04+ it may also need `--no-sandbox` because of AppArmor rules; the .deb sets this up for you, so prefer it on Ubuntu.
+
+Linux notes:
+
+- Your library and settings are stored in `~/.config/VOD Vault/data`.
+- Notifications and the Trash work out of the box in the desktop app. In browser mode they use `notify-send` and `gio trash`, and the **Browse…** button uses `zenity` if installed (otherwise type the folder path).
+- Many desktops (for example GNOME without an extension) don't show tray icons, so on Linux **closing the window quits the app** by default. You can turn on "keep running in the tray" in Settings if your desktop has a tray.
 
 ## Run from source
 
@@ -80,17 +122,18 @@ npm start
 
 - `npm install` downloads Electron (the desktop window) and electron-builder (only used to build the installer). The app itself has no runtime dependencies.
 - `npm start` opens VOD Vault in its own window.
-- `npm run shortcut` creates a **VOD Vault** icon on your Desktop. You can also double-click `Start VOD Vault.bat`.
+- Windows only: `npm run shortcut` creates a **VOD Vault** icon on your Desktop. You can also double-click `Start VOD Vault.bat`.
 
-To quit completely, right-click the tray icon (near the clock) and choose **Quit VOD Vault**.
+To quit completely, right-click the tray icon and choose **Quit VOD Vault**.
 
-### Build the installer yourself
+### Build the installers yourself
 
-```powershell
-npm run dist
+```bash
+npm run dist          # Windows installer, run on Windows
+npm run dist:linux    # AppImage + .deb, run on Linux (or WSL)
 ```
 
-The installer is written to `dist\VOD-Vault-Setup-<version>.exe`.
+Everything is written to the `dist` folder.
 
 ### Browser mode
 
@@ -103,24 +146,29 @@ npm run browser
 This starts the server and opens **http://127.0.0.1:8787**. Close the terminal window to stop it. To use another port, set the `PORT` environment variable first:
 
 ```powershell
-$env:PORT = 8790; node server.js
+$env:PORT = 8790; node server.js     # Windows PowerShell
+```
+
+```bash
+PORT=8790 node server.js             # Linux
 ```
 
 ## Settings
 
 | Setting | Default | Notes |
 |---|---|---|
-| Download folder | `%USERPROFILE%\Videos\VOD Vault` | Each channel gets its own sub-folder. Change it any time; existing videos stay where they are. You can also pick a one-off folder with **Save to: … Change…** in the Downloads tab. |
+| Download folder | `Videos/VOD Vault` in your home folder | Each channel gets its own sub-folder. Change it any time; existing videos stay where they are. You can also pick a one-off folder with **Save to: … Change…** in the Downloads tab. |
 | Downloads at the same time | 2 | 1 to 6 |
 | Don't start new downloads below | 20 GB free | New downloads wait until space frees up. |
 | Stop running downloads below | 2 GB free | Running downloads are stopped so the drive doesn't fill up. |
 | Notifications | On | Finished / failed downloads, and new VODs on watched channels. |
 | Twitch login | Off | Only needed for subscriber-only VODs. See below. |
-| Recycle Bin on delete | On | Deleting a video sends the file to the Recycle Bin instead of removing it for good. |
+| Recycle Bin / Trash on delete | On | Deleting a video sends the file to the Recycle Bin (Windows) or Trash (Linux) instead of removing it for good. |
+| Keep running in the tray | On (Windows), Off (Linux) | Closing the window keeps scans and downloads going in the background. Desktop app only. |
 | Force IPv4 | On | Fixes very slow lookups on networks with broken IPv6 to Twitch. |
 | Tools | `ffmpeg`, `ffprobe`, `yt-dlp` | Command names or full paths. |
 
-Files are saved as `<download folder>\<channel>\<channel> - <date> - <title>.mp4`. While downloading, the file is called `….part.mp4`; it is renamed when the download finishes.
+Files are saved as `<download folder>/<channel>/<channel> - <date> - <title>.mp4`. While downloading, the file is called `….part.mp4`; it is renamed when the download finishes.
 
 Under the hood, each download runs:
 
@@ -145,7 +193,8 @@ Sub-only VODs need **your own** Twitch login, through a subscription you hold. I
 
 Where the `data/` folder is:
 
-- **Installed app:** `%APPDATA%\VOD Vault\data`
+- **Installed app on Windows:** `%APPDATA%\VOD Vault\data`
+- **Installed app on Linux:** `~/.config/VOD Vault/data`
 - **Running from source:** inside the project folder (ignored by git)
 
 Videos are stored in your download folder, not with the app data.

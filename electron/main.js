@@ -1,5 +1,5 @@
 // VOD Vault desktop app: runs the same server inside Electron and shows it in its own window.
-import { app, BrowserWindow, Tray, Menu, dialog, nativeImage, shell } from 'electron';
+import { app, BrowserWindow, Tray, Menu, Notification, dialog, nativeImage, shell } from 'electron';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -102,6 +102,12 @@ async function start() {
         properties: ['openDirectory', 'createDirectory', 'promptToCreate'],
       });
       return r.canceled ? null : r.filePaths[0];
+    },
+    trash: (file) => shell.trashItem(file),
+    showItem: (file) => shell.showItemInFolder(file),
+    openPath: (dir) => shell.openPath(dir),
+    notify(title, body) {
+      if (Notification.isSupported()) new Notification({ title, body, icon: ICON }).show();
     },
   };
 

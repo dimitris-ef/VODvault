@@ -2,7 +2,7 @@
   "name": "vod-vault",
   "productName": "VOD Vault",
   "version": "0.2.0",
-  "description": "Windows desktop app to download, auto-scan and manage Twitch VODs (uses ffmpeg + yt-dlp)",
+  "description": "Desktop app for Windows and Linux to download, auto-scan and manage Twitch VODs (uses ffmpeg + yt-dlp)",
   "keywords": [
     "twitch",
     "vod",
@@ -23,12 +23,14 @@
   "homepage": "https://github.com/dimitris-ef/VODvault#readme",
   "type": "module",
   "main": "electron/main.js",
+  "desktopName": "vod-vault.desktop",
   "private": true,
   "scripts": {
     "start": "electron .",
     "browser": "node server.js --open",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File install-shortcut.ps1",
-    "dist": "electron-builder --win nsis --x64"
+    "dist": "electron-builder --win nsis --x64",
+    "dist:linux": "electron-builder --linux AppImage deb --x64"
   },
   "engines": {
     "node": ">=20"
@@ -62,6 +64,30 @@
       "createStartMenuShortcut": true,
       "shortcutName": "VOD Vault",
       "artifactName": "VOD-Vault-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "assets/icon.png",
+      "executableName": "vod-vault",
+      "syncDesktopName": true,
+      "category": "AudioVideo",
+      "synopsis": "Download, auto-scan and manage Twitch VODs",
+      "maintainer": "dimitris-ef <222673480+dimitris-ef@users.noreply.github.com>",
+      "vendor": "dimitris-ef"
+    },
+    "appImage": {
+      "artifactName": "VOD-Vault-${version}-x86_64.${ext}"
+    },
+    "deb": {
+      "artifactName": "vod-vault_${version}_amd64.${ext}",
+      "recommends": [
+        "ffmpeg",
+        "yt-dlp",
+        "libnotify-bin"
+      ]
     }
   },
   "devDependencies": {

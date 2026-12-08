@@ -6,7 +6,7 @@ import { db, save, flush, bus, ROOT, THUMB_DIR } from './src/store.js';
 import { addJob, cancelJob, retryJob, removeJob, clearFinished, recoverJobs, addToLibrary, pump, killAll } from './src/downloads.js';
 import { addChannel, applyChannelOpts, removeChannel, scanChannel, startScheduler, vodState } from './src/scanner.js';
 import { notify } from './src/notify.js';
-import { sanitizeName, diskInfo, recycle, uid, parseTime, now } from './src/util.js';
+import { sanitizeName, diskInfo, recycle, uid, parseTime, now, run, openFolder, revealFile, openWith } from './src/util.js';
 
 const PORT = Number(process.env.PORT) || 8787;
 const HOST = '127.0.0.1'; // only this PC
@@ -95,7 +95,9 @@ route('PATCH', '/api/videos/:id', (p, body) => {
     if (body.renameFile !== false && fs.existsSync(v.filePath)) {
       const ext = path.extname(v.filePath);
       const target = path.join(path.dirname(v.filePath), sanitizeName(title) + ext);
-      if (target.toLowerCase() !== v.filePath.toLowerCase()) {
+      // Windows file names ignore case; Linux ones don't.
+      const same = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+      if (!same(target, v.filePath)) {
         if (fs.existsSync(target)) throw new Error('A file with that name already exists');
         fs.renameSync(v.filePath, target);
       } else if (target !== v.filePath) fs.renameSync(v.filePath, target); // case-only change
@@ -113,8 +115,7 @@ route('DELETE', '/api/videos/:id', async (p, body) => {
   let fileResult = 'kept';
   if (body.deleteFile !== false && fs.existsSync(v.filePath)) {
     if (db.settings.recycleOnDelete) {
-      await recycle(v.filePath);
-      fileResult = 'recycled';
+      fileResult = await recycle(v.filePath);
     } else {
       await fs.promises.rm(v.filePath, { force: true });
       fileResult = 'deleted';
@@ -129,7 +130,7 @@ route('DELETE', '/api/videos/:id', async (p, body) => {
 route('POST', '/api/videos/:id/reveal', (p) => {
   const v = getVideo(p.id);
   if (!fs.existsSync(v.filePath)) throw new Error('File is missing on disk');
-  spawn('explorer.exe', [`/select,"${v.filePath}"`], { windowsVerbatimArguments: true, detached: true, stdio: 'ignore' }).unref();
+  revealFile(v.filePath);
   return { ok: true };
 });
 
@@ -239,18 +240,19 @@ route('PATCH', '/api/settings', async (p, body) => {
   return s;
 });
 
-// Native "choose folder" window. The desktop app provides its own; browser mode uses a Windows dialog.
+// Native "choose folder" window. The desktop app provides its own; browser mode uses a Windows dialog or zenity on Linux.
 route('POST', '/api/pick-folder', async (p, body) => {
   const start = body.current && fs.existsSync(body.current) ? body.current : db.settings.downloadDir;
   if (globalThis.vvHost?.pickFolder) return { path: await globalThis.vvHost.pickFolder(start, body.title) };
-  return { path: await pickFolderWindows(start, body.title) };
+  if (process.platform === 'win32') return { path: await pickFolderWindows(start, body.title) };
+  return { path: await pickFolderZenity(start, body.title) };
 });
 
 route('POST', '/api/open-folder', (p, body) => {
   const dir = String(body.path || db.settings.downloadDir);
   if (!path.isAbsolute(dir)) throw new Error('Bad folder');
   fs.mkdirSync(dir, { recursive: true });
-  spawn('explorer.exe', [dir], { detached: true, stdio: 'ignore' }).unref();
+  openFolder(dir);
   return { ok: true };
 });
 
@@ -278,6 +280,12 @@ if ($d.ShowDialog($owner) -eq 'OK') { [Console]::Out.Write($d.SelectedPath) }`;
     p.on('error', reject);
     p.on('close', () => resolve(out.trim() || null));
   });
+}
+
+async function pickFolderZenity(start, title = 'Choose a folder') {
+  const r = await run('zenity', ['--file-selection', '--directory', `--title=${title}`, `--filename=${path.join(start, path.sep)}`], { timeout: 3600000 }).catch(() => null);
+  if (!r) throw new Error('No folder picker available here. Type the full folder path in the box instead.');
+  return r.code === 0 ? r.stdout.trim() || null : null;
 }
 
 // ---------- files ----------
@@ -416,7 +424,7 @@ if (isMain) {
   const state = await startServer();
   if (state === 'already-running') console.log(`VOD Vault is already running at ${APP_URL}`);
   else console.log('  Close this window to stop it.\n');
-  if (process.argv.includes('--open')) spawn('cmd.exe', ['/c', 'start', '', APP_URL], { detached: true, stdio: 'ignore' }).unref();
+  if (process.argv.includes('--open')) openWith(APP_URL);
   if (state === 'already-running') process.exit(0);
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
     process.on(sig, () => {
