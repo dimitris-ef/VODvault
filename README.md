@@ -37,30 +37,39 @@ Also:
 
 ## Requirements
 
-- **Windows 10 or 11** (notifications, Recycle Bin, Explorer and the folder picker use Windows features; other systems are untested)
-- **Node.js 20 or newer**
+- **Windows 10 or 11** (64-bit; notifications, Recycle Bin, Explorer and the folder picker use Windows features; other systems are untested)
 - **ffmpeg** and **ffprobe**, on your `PATH`
 - **yt-dlp**, on your `PATH`
+- **Node.js 20 or newer**, only if you run from source
 
 Install them with [winget](https://learn.microsoft.com/windows/package-manager/winget/):
 
 ```powershell
-winget install OpenJS.NodeJS.LTS
 winget install Gyan.FFmpeg
 winget install yt-dlp.yt-dlp
+winget install OpenJS.NodeJS.LTS   # only for running from source
 ```
 
 Open a **new** terminal afterwards and check that they are found:
 
 ```powershell
-node --version
 ffmpeg -version
 yt-dlp --version
 ```
 
 If a tool is installed somewhere that is not on your `PATH`, you can set its full path in **Settings → Tools**.
 
-## Install and run
+## Download (Windows installer)
+
+1. Download `VOD-Vault-Setup-<version>.exe` from the [latest release](https://github.com/dimitris-ef/VODvault/releases/latest).
+2. Run it and follow the setup. It installs for your user only (no admin needed) and adds Start-menu and Desktop shortcuts.
+3. Install ffmpeg and yt-dlp as shown above, if you haven't yet.
+
+**"Windows protected your PC"?** The installer is not code-signed (signing certificates cost money), so Windows SmartScreen may warn about an unknown publisher. Click **More info → Run anyway**. If you'd rather not, run from source instead (below) or build the installer yourself.
+
+To uninstall, use **Settings → Apps → Installed apps → VOD Vault**. Your library and settings stay in `%APPDATA%\VOD Vault\data` until you delete that folder. Downloaded videos are never removed by uninstalling.
+
+## Run from source
 
 ```powershell
 git clone https://github.com/dimitris-ef/VODvault.git
@@ -69,11 +78,19 @@ npm install
 npm start
 ```
 
-- `npm install` downloads Electron (the desktop window). It is the only dependency.
+- `npm install` downloads Electron (the desktop window) and electron-builder (only used to build the installer). The app itself has no runtime dependencies.
 - `npm start` opens VOD Vault in its own window.
 - `npm run shortcut` creates a **VOD Vault** icon on your Desktop. You can also double-click `Start VOD Vault.bat`.
 
 To quit completely, right-click the tray icon (near the clock) and choose **Quit VOD Vault**.
+
+### Build the installer yourself
+
+```powershell
+npm run dist
+```
+
+The installer is written to `dist\VOD-Vault-Setup-<version>.exe`.
 
 ### Browser mode
 
@@ -126,7 +143,12 @@ Sub-only VODs need **your own** Twitch login, through a subscription you hold. I
 - `data/db.json`: your library, queue, channels and settings
 - `data/thumbs/`: video thumbnails
 
-The `data/` folder is created on first run inside the app folder and is ignored by git. Videos are stored in your download folder, not in the app folder.
+Where the `data/` folder is:
+
+- **Installed app:** `%APPDATA%\VOD Vault\data`
+- **Running from source:** inside the project folder (ignored by git)
+
+Videos are stored in your download folder, not with the app data.
 
 ## Project layout
 

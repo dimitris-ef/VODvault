@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Build output (installer exe)
+dist/
+
 # App data: your library, queue, channels, settings and thumbnails
 data/
 

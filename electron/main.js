@@ -11,13 +11,18 @@ let tray = null;
 let quitting = false;
 let trayHintShown = false;
 
+app.setName('VOD Vault');
+// Optional separate profile, e.g. to test a build next to an installed copy.
+if (process.env.VOD_VAULT_PROFILE) app.setPath('userData', path.resolve(process.env.VOD_VAULT_PROFILE));
+// The installed app's own folder is read-only, so keep the library and settings in %APPDATA%\VOD Vault\data.
+if (app.isPackaged && !process.env.VV_DATA_DIR) process.env.VV_DATA_DIR = path.join(app.getPath('userData'), 'data');
+
 // Second click on the desktop icon just brings the open window forward.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', showWindow);
-  app.setAppUserModelId('VOD Vault');
-  app.setName('VOD Vault');
+  app.setAppUserModelId('com.vodvault.app');
   start();
 }
 

@@ -4,7 +4,8 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 
 export const ROOT = path.resolve(import.meta.dirname, '..');
-export const DATA_DIR = path.join(ROOT, 'data');
+// The installed app sets VV_DATA_DIR (its app folder is read-only); otherwise data lives next to the code.
+export const DATA_DIR = process.env.VV_DATA_DIR ? path.resolve(process.env.VV_DATA_DIR) : path.join(ROOT, 'data');
 export const THUMB_DIR = path.join(DATA_DIR, 'thumbs');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
