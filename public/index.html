@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VOD Vault</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%239147ff'/><path d='M12 9v14l11-7z' fill='white'/></svg>" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">▶</span> VOD Vault</div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="downloads" class="active">Downloads <span class="count" id="cnt-downloads"></span></button>
+      <button data-tab="library">Library <span class="count" id="cnt-library"></span></button>
+      <button data-tab="channels">Channels <span class="count warn" id="cnt-channels"></span></button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+    <div class="disk" id="disk" title="Free space on the download drive"></div>
+  </header>
+
+  <main>
+    <!-- DOWNLOADS -->
+    <section id="tab-downloads" class="tab active">
+      <form id="add-form" class="panel add">
+        <div class="row">
+          <input name="input" class="big" placeholder="Paste an m3u8 link or a Twitch VOD link (twitch.tv/videos/…)" autocomplete="off" required />
+          <button class="primary big" type="submit">Download</button>
+        </div>
+        <div class="row small-gap">
+          <input name="name" placeholder="File name (optional — auto from channel, date, title)" />
+          <button type="button" class="ghost" id="toggle-part">✂ Only part…</button>
+        </div>
+        <div class="row small-gap saveto">
+          <span class="hint">Save to:</span>
+          <span class="path" id="saveto-path"></span>
+          <button type="button" class="ghost" id="saveto-change">Change…</button>
+          <button type="button" class="ghost hidden" id="saveto-reset" title="Back to the default download folder">Use default</button>
+        </div>
+        <div class="row small-gap part hidden" id="part-row">
+          <label>From <input name="start" placeholder="0:00:00" size="9" /></label>
+          <label>To <input name="end" placeholder="end" size="9" /></label>
+          <span class="hint">h:mm:ss — leave “To” empty for until the end</span>
+        </div>
+      </form>
+
+      <div class="section-head">
+        <h2>Queue</h2>
+        <button class="ghost" id="clear-finished">Clear finished</button>
+      </div>
+      <div id="jobs" class="list"></div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="tab-library" class="tab">
+      <div class="toolbar panel">
+        <input id="lib-search" placeholder="Search videos, notes…" />
+        <select id="lib-channel"><option value="">All channels</option></select>
+        <select id="lib-sort">
+          <option value="new">Newest first</option>
+          <option value="old">Oldest first</option>
+          <option value="size">Largest</option>
+          <option value="long">Longest</option>
+          <option value="name">Name A–Z</option>
+        </select>
+        <span class="grow"></span>
+        <span class="hint" id="lib-total"></span>
+        <button class="ghost" id="import-btn" title="Add video files already in your download folder">Import folder</button>
+      </div>
+      <div id="library" class="grid"></div>
+    </section>
+
+    <!-- CHANNELS -->
+    <section id="tab-channels" class="tab">
+      <form id="channel-form" class="panel">
+        <div class="row">
+          <input name="login" class="big" placeholder="Channel name or twitch.tv link, e.g. channelname" required autocomplete="off" />
+          <button class="primary big" type="submit">Add channel</button>
+        </div>
+        <div class="row wrap small-gap">
+          <label>Check every
+            <select name="intervalMin">
+              <option value="15">15 min</option><option value="30">30 min</option>
+              <option value="60" selected>1 hour</option><option value="180">3 hours</option>
+              <option value="360">6 hours</option><option value="720">12 hours</option>
+              <option value="1440">24 hours</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="autoDownload" /> Auto-download new VODs</label>
+          <label class="check"><input type="checkbox" name="backfill" /> Also grab VODs already up</label>
+          <label>Twitch keeps VODs
+            <select name="retentionDays">
+              <option value="7">7 days (regular)</option>
+              <option value="14" selected>14 days (affiliate)</option>
+              <option value="60">60 days (partner)</option>
+            </select>
+          </label>
+          <label>Min length <input name="minDurationMin" type="number" min="0" value="0" style="width:5em" /> min</label>
+          <label>Title has <input name="keyword" placeholder="any (comma = or)" style="width:11em" /></label>
+        </div>
+      </form>
+
+      <div id="channels" class="list"></div>
+
+      <div class="section-head">
+        <h2>Found VODs</h2>
+        <div class="row small-gap">
+          <select id="found-channel"><option value="">All channels</option></select>
+          <label class="check"><input type="checkbox" id="found-hide-saved" checked /> Hide saved & ignored</label>
+        </div>
+      </div>
+      <div id="expiry-banner"></div>
+      <div id="found" class="list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab">
+      <form id="settings-form" class="panel settings">
+        <h2>Downloads</h2>
+        <label>Download folder
+          <span class="inline folder">
+            <input name="downloadDir" />
+            <button type="button" id="browse-dir">Browse…</button>
+            <button type="button" class="ghost" id="open-dir" title="Open in Explorer">Open</button>
+          </span>
+        </label>
+        <p class="hint">New downloads go here, in a sub-folder per channel. Videos you already have stay where they are.</p>
+        <label>Downloads at the same time <input name="maxConcurrent" type="number" min="1" max="6" /></label>
+
+        <h2>Disk guard</h2>
+        <label>Don't start new downloads below <span class="inline"><input name="minFreeGB" type="number" min="0" step="1" /> GB free</span></label>
+        <label>Stop running downloads below <span class="inline"><input name="stopFreeGB" type="number" min="0" step="0.5" /> GB free</span></label>
+
+        <h2>Notifications</h2>
+        <label class="check"><input type="checkbox" name="notifications" /> Windows notification when a download finishes or fails</label>
+        <label class="check"><input type="checkbox" name="notifyNewVods" /> Notify when a channel has a new VOD</label>
+        <div><button type="button" class="ghost" id="test-notify">Send test notification</button></div>
+
+        <h2>Twitch login (for subscriber-only VODs)</h2>
+        <p class="hint">Sub-only VODs need your Twitch login. yt-dlp can read it from a browser where you're signed in to Twitch
+          (Firefox works best; Chrome/Edge may need to be closed), or from an exported <code>cookies.txt</code> file.</p>
+        <label>Use login from browser
+          <select name="cookiesBrowser">
+            <option value="">Off</option><option value="firefox">Firefox</option><option value="chrome">Chrome</option>
+            <option value="edge">Edge</option><option value="brave">Brave</option><option value="opera">Opera</option>
+          </select>
+        </label>
+        <label>…or cookies.txt file <input name="cookiesFile" placeholder="C:\path\to\cookies.txt (overrides browser)" /></label>
+
+        <h2>Library</h2>
+        <label class="check"><input type="checkbox" name="recycleOnDelete" /> Deleting a video sends the file to the Recycle Bin (safer)</label>
+
+        <div id="desktop-settings" class="hidden">
+          <h2>App window</h2>
+          <label class="check"><input type="checkbox" name="closeToTray" /> Closing the window keeps VOD Vault running in the tray, so channel scans and downloads continue. Right-click the tray icon to quit.</label>
+        </div>
+
+        <h2>Network</h2>
+        <label class="check"><input type="checkbox" name="forceIPv4" /> Force IPv4 for Twitch lookups (fixes very slow “Getting stream…” on networks with broken IPv6)</label>
+
+        <h2>Tools</h2>
+        <label>ffmpeg <input name="ffmpegPath" /></label>
+        <label>ffprobe <input name="ffprobePath" /></label>
+        <label>yt-dlp <input name="ytdlpPath" /></label>
+
+        <div class="row"><button class="primary" type="submit">Save settings</button></div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Player -->
+  <dialog id="player" class="player">
+    <div class="player-head">
+      <h3 id="player-title"></h3>
+      <button class="ghost icon" data-close>✕</button>
+    </div>
+    <div class="player-body">
+      <video id="player-video" controls preload="metadata"></video>
+      <aside class="marks">
+        <h4>Bookmarks</h4>
+        <form id="mark-form" class="row small-gap">
+          <input name="note" placeholder="Note (e.g. funny moment)" />
+          <button class="primary" type="submit" title="Shortcut: B">＋ at <span id="mark-time">0:00</span></button>
+        </form>
+        <div id="marks" class="marks-list"></div>
+      </aside>
+    </div>
+  </dialog>
+
+  <!-- Generic form/confirm dialog -->
+  <dialog id="modal" class="modal">
+    <form method="dialog" id="modal-form">
+      <h3 id="modal-title"></h3>
+      <div id="modal-body"></div>
+      <div class="row end">
+        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+        <button value="ok" class="primary" id="modal-ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts"></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

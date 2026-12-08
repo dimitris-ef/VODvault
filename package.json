@@ -1,0 +1,38 @@
+{
+  "name": "vod-vault",
+  "productName": "VOD Vault",
+  "version": "0.2.0",
+  "description": "Windows desktop app to download, auto-scan and manage Twitch VODs (uses ffmpeg + yt-dlp)",
+  "keywords": [
+    "twitch",
+    "vod",
+    "downloader",
+    "yt-dlp",
+    "ffmpeg",
+    "electron"
+  ],
+  "author": "dimitris-ef",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dimitris-ef/VODvault.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dimitris-ef/VODvault/issues"
+  },
+  "homepage": "https://github.com/dimitris-ef/VODvault#readme",
+  "type": "module",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "browser": "node server.js --open",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File install-shortcut.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "electron": "^45.5.0"
+  }
+}
