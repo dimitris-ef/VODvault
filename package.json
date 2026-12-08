@@ -1,7 +1,7 @@
 {
   "name": "vod-vault",
   "productName": "VOD Vault",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Desktop app for Windows and Linux to download, auto-scan and manage Twitch VODs (uses ffmpeg + yt-dlp)",
   "keywords": [
     "twitch",

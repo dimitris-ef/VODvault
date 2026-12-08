@@ -23,6 +23,9 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
   background: rgba(14,14,18,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .logo { display: block; width: 26px; height: 26px; flex: none; }
+/* Desktop app: the header doubles as the window's title bar (window buttons sit on the right). */
+html.desktop .top { height: 56px; padding-right: 150px; -webkit-app-region: drag; user-select: none; }
+html.desktop .top button, html.desktop .top .disk { -webkit-app-region: no-drag; }
 .tabs { display: flex; gap: 4px; }
 .tabs button { background: none; border: 0; padding: 8px 14px; border-radius: 8px; color: var(--muted); cursor: pointer; }
 .tabs button:hover { background: var(--panel); color: var(--text); }

@@ -42,6 +42,9 @@ function createWindow() {
     title: 'VOD Vault',
     icon: ICON,
     backgroundColor: '#0e0e12',
+    // One dark bar: the app header acts as the title bar, with the window buttons drawn on top of it.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#0e0e12', symbolColor: '#ececf1', height: 55 },
     autoHideMenuBar: true,
     show: false,
     webPreferences: { contextIsolation: true, sandbox: true },
